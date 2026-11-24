@@ -194,9 +194,12 @@
     pointer-events: none;
   }
 
-  #root {
+  /* Nothing may widen the page on mobile (e.g. a <Reveal x={32}> block sliding in from the side).
+     `clip` (not `hidden`) so it doesn't create a scroll container and `position: sticky` keeps working.
+     Set on html too: iOS Safari ignores it on body alone. */
+  html,
+  body {
     overflow-x: clip;
-    width: 100%;
   }
 
   /* Headings use Hobo for display, Inter for smaller */
