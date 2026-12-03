@@ -44,9 +44,12 @@ Only when the organisers give the go.
 
 ## Security follow-up
 
-- [ ] **Around 26 Nov 2026: check the DMARC reports** (Brevo → DMARC reports). DMARC was set to `p=quarantine` on 12 Nov 2026 (OVH → DNS zone → `_dmarc` TXT record). If OVH and Brevo mail both pass, change `p=quarantine` to `p=reject` in the same record. If legitimate mail fails, go back to `p=none` and find which sender isn't signed.
-- [ ] Delete the Preview deployments built before `c266999` (Vercel → Deployments): they have no password gate and are reachable by their exact URL since Vercel Authentication was turned off
-- [ ] Add a Vercel Firewall rate-limit rule on `/api/contact`
+- [x] DMARC is now `p=reject` (set on 3 Dec 2026 in OVH → DNS zone → `_dmarc` TXT record). Tested the day before: Gmail through OVH SMTP and the Brevo form confirmation both gave `dkim=pass` and `dmarc=pass` (domain `breizhbackyard.com`). If a legitimate mail is ever refused, go back to `p=quarantine` in the same record.
+- [ ] After any DNS zone change or any new tool that sends mail as `@breizhbackyard.com`: send a form from the site and check "Show original" in Gmail for `dkim=pass` + `dmarc=pass`. Never touch `brevo1._domainkey`, `brevo2._domainkey` or the `brevo-code` TXT record. With `reject` a failure is silent on the site (the form still says "sent").
+- [ ] Volunteer list: the Brevo list is id 6 and `BREVO_VOLUNTEER_LIST_ID=6` is set in Vercel for Production and for the `dev` branch previews (3 Dec 2026), not for other previews. Dev tests land in the real list 6: delete the test contacts afterwards. On production it takes effect at the next deploy (the `dev` → `main` merge). Then test it with one real volunteer form on production, then delete the test contact in Brevo. Have the Breton note under the volunteer form proofread with the rest of the Breton text.
+- [ ] A few weeks after launch: read the DMARC reports (Brevo → Settings → Deliverability control center, if that is where they are) to confirm no legitimate sender fails.
+- [x] Delete the Preview deployments built before `c266999` (Vercel → Deployments): they have no password gate and are reachable by their exact URL since Vercel Authentication was turned off (done 3 Dec 2026, 13 deleted)
+- [x] Add a Vercel Firewall rate-limit rule on `/api/contact` (live: 5 requests / 10 min / IP, then deny)
 - [ ] Before registrations open: protect the forms from signup bombing (see `plan.md`)
 
 ## Later
