@@ -12,11 +12,10 @@ const navLinks = [
   // { to: "/parcours", key: "parcours" },
   { to: "/infos-pratiques", key: "infos" },
   // { to: "/resultats", key: "resultats" },
-  { to: "/faq", key: "faq" },
   { to: "/sponsors", key: "sponsors" },
   // { to: "/galerie", key: "galerie" },
-  { to: "/contact", key: "contact" },
   { to: "/benevoles", key: "benevoles" },
+  { to: "/contact", key: "contact" },
 ];
 
 const BRFlag = ({ style }: { style?: React.CSSProperties }) => {
