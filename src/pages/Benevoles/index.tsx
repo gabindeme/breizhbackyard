@@ -3,6 +3,7 @@ import { Reveal } from "@/components/customs/reveal";
 import { HeartHandshake, Map, Shield, Hammer, Send } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { submitForm } from "@/lib/submit-form";
 import { Honeypot, FormError, RequiredMark, FieldError } from "@/components/customs/form-extras";
 import { PageHeader } from "@/components/customs/page-header";
@@ -241,6 +242,13 @@ export const Benevoles = () => {
                       style={{ resize: "vertical" }}
                     />
                   </div>
+
+                  <p style={{ fontSize: "0.85rem", color: "#666", lineHeight: 1.6, margin: 0 }}>
+                    {t("benevoles_page.form.privacy_note")}{" "}
+                    <Link to="/politique-de-confidentialite" style={{ color: "#277956", fontWeight: 600 }}>
+                      {t("benevoles_page.form.privacy_link")}
+                    </Link>
+                  </p>
 
                   {sendError && <FormError />}
 

@@ -1,7 +1,9 @@
 // Vercel Function: POST /api/contact
 // Receives the Contact, Bénévoles and Sponsors forms, emails the organisers through Brevo,
-// then sends the visitor a short confirmation in their language.
-// Needs the BREVO_API_KEY environment variable (set in the Vercel project settings).
+// then sends the visitor a short confirmation in their language. Bénévoles submissions are also added
+// to a Brevo list (see saveVolunteerContact).
+// Needs the BREVO_API_KEY environment variable (set in the Vercel project settings), and optionally
+// BREVO_VOLUNTEER_LIST_ID (Production only).
 
 import fr from "../src/locales/fr.json" with { type: "json" };
 import en from "../src/locales/en.json" with { type: "json" };
@@ -108,6 +110,28 @@ async function sendEmail(apiKey: string, payload: object): Promise<void> {
     method: "POST",
     headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
+}
+
+// Volunteers are also saved in a Brevo list, so the organisers can write to the whole team before the
+// race. Only the address and the name are stored (availability and message stay in the organiser email).
+// This is not a newsletter signup: never send a marketing campaign to this list.
+// The list id comes from BREVO_VOLUNTEER_LIST_ID, set in the Production environment only, so tests on
+// the dev site and previews don't fill the real list. Without it, nothing is saved.
+async function saveVolunteerContact(apiKey: string, fields: Record<string, string>): Promise<void> {
+  const listId = Number(process.env.BREVO_VOLUNTEER_LIST_ID);
+  if (!Number.isInteger(listId) || listId <= 0) return;
+  const res = await fetch("https://api.brevo.com/v3/contacts", {
+    method: "POST",
+    headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+    body: JSON.stringify({
+      email: fields.email,
+      ...(fields.nom ? { attributes: { FIRSTNAME: oneLine(fields.nom).slice(0, 100) } } : {}),
+      listIds: [listId],
+      updateEnabled: true,
+    }),
     signal: AbortSignal.timeout(10_000),
   });
   if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
@@ -283,6 +307,15 @@ export async function POST(request: Request): Promise<Response> {
     await sendEmail(apiKey, confirmationEmail(base, type, fields, lang));
   } catch (err) {
     console.error("Confirmation email failed:", err);
+  }
+
+  // Same rule for the volunteer list: the organisers already have the email, so a failure is only logged.
+  if (type === "benevole") {
+    try {
+      await saveVolunteerContact(apiKey, fields);
+    } catch (err) {
+      console.error("Volunteer contact failed:", err);
+    }
   }
 
   return json(200, { ok: true });

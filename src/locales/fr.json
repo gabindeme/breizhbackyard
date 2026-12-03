@@ -713,7 +713,9 @@
       "btn_submit": "Envoyer ma candidature",
       "success_title": "Candidature envoyée !",
       "success_desc": "Merci {{nom}} ! Nous vous recontacterons très vite pour vous donner plus de détails.",
-      "another": "Envoyer une autre candidature"
+      "another": "Envoyer une autre candidature",
+      "privacy_note": "Votre nom et votre adresse e-mail seront enregistrés dans une liste de contacts réservée à l'organisation de la course (pas de newsletter).",
+      "privacy_link": "Politique de confidentialité"
     }
   },
   "mentions_page": {

@@ -145,7 +145,7 @@ export const PolitiqueConfidentialite = () => {
                   <strong>Inscriptions à la course (Dossards) :</strong> Nom, prénom, date de naissance, sexe, adresse e-mail, numéro de téléphone, personne à contacter en cas d'urgence et justificatifs de licence sportive.
                 </li>
                 <li>
-                  <strong>Formulaires de contact, de bénévolat et de partenariat :</strong> nom, adresse e-mail, message et, selon le formulaire, sujet de la demande, disponibilités ou nom de la société. La langue du site au moment de l'envoi est aussi transmise, pour vous répondre dans cette langue.
+                  <strong>Formulaires de contact, de bénévolat et de partenariat :</strong> nom, adresse e-mail, message et, selon le formulaire, sujet de la demande, disponibilités ou nom de la société. La langue du site au moment de l'envoi est aussi transmise, pour vous répondre dans cette langue. Pour le bénévolat, votre nom et votre adresse e-mail sont aussi enregistrés dans une liste de contacts réservée à l'organisation de la course (ce n'est pas la newsletter).
                 </li>
                 <li>
                   <strong>Newsletter :</strong> prénom et adresse e-mail (sur consentement explicite).
@@ -227,6 +227,9 @@ export const PolitiqueConfidentialite = () => {
                   <strong>Formulaires de contact :</strong> Supprimés au plus tard 12 mois après le traitement de votre demande.
                 </li>
                 <li>
+                  <strong>Liste des bénévoles :</strong> Conservée jusqu'à 12 mois après la fin de l'événement, ou supprimée plus tôt à votre demande.
+                </li>
+                <li>
                   <strong>Newsletter :</strong> Jusqu'à votre désinscription, possible à tout moment via le lien présent dans chaque email.
                 </li>
                 <li>
@@ -266,7 +269,7 @@ export const PolitiqueConfidentialite = () => {
                   Notre prestataire technique d'hébergement : <strong>Vercel Inc.</strong> (États-Unis), qui héberge le site et traite l'envoi des formulaires.
                 </li>
                 <li>
-                  Notre prestataire d'emailing : <strong>Brevo</strong> (Sendinblue SAS, Paris, France), pour l'envoi de la newsletter et l'acheminement des messages des formulaires de contact, de bénévolat et de partenariat, ainsi que des emails de confirmation.
+                  Notre prestataire d'emailing : <strong>Brevo</strong> (Sendinblue SAS, Paris, France), pour l'envoi de la newsletter, l'acheminement des messages des formulaires de contact, de bénévolat et de partenariat, les emails de confirmation et la liste des bénévoles.
                 </li>
                 <li>Les prestataires de chronométrage officiel liés par contrat de confidentialité.</li>
               </ul>

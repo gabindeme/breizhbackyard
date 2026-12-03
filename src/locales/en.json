@@ -713,7 +713,9 @@
       "btn_submit": "Send my application",
       "success_title": "Application sent!",
       "success_desc": "Thank you {{nom}}! We'll get back to you very soon with more details.",
-      "another": "Send another application"
+      "another": "Send another application",
+      "privacy_note": "Your name and email address will be saved in a contact list used only to organise the race (no newsletter).",
+      "privacy_link": "Privacy Policy"
     }
   },
   "mentions_page": {
