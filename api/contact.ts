@@ -116,24 +116,40 @@ async function sendEmail(apiKey: string, payload: object): Promise<void> {
 }
 
 // Volunteers are also saved in a Brevo list, so the organisers can write to the whole team before the
-// race. Only the address and the name are stored (availability and message stay in the organiser email).
-// This is not a newsletter signup: never send a marketing campaign to this list.
+// race: address, name, availability and preferences (the form's message). This is not a newsletter
+// signup: never send a marketing campaign to this list.
 // The list id comes from BREVO_VOLUNTEER_LIST_ID, set in the Production environment only, so tests on
 // the dev site and previews don't fill the real list. Without it, nothing is saved.
+// DISPONIBILITES and PREFERENCES must exist as "Text" contact attributes in Brevo (Contacts → Settings →
+// Contact attributes). If Brevo refuses them (missing attribute, value too long), the contact is saved
+// again with the name only, so a volunteer is never lost.
 async function saveVolunteerContact(apiKey: string, fields: Record<string, string>): Promise<void> {
   const listId = Number(process.env.BREVO_VOLUNTEER_LIST_ID);
   if (!Number.isInteger(listId) || listId <= 0) return;
-  const res = await fetch("https://api.brevo.com/v3/contacts", {
-    method: "POST",
-    headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
-    body: JSON.stringify({
-      email: fields.email,
-      ...(fields.nom ? { attributes: { FIRSTNAME: oneLine(fields.nom).slice(0, 100) } } : {}),
-      listIds: [listId],
-      updateEnabled: true,
-    }),
-    signal: AbortSignal.timeout(10_000),
-  });
+
+  const post = (attributes: Record<string, string>) =>
+    fetch("https://api.brevo.com/v3/contacts", {
+      method: "POST",
+      headers: { "api-key": apiKey, "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify({
+        email: fields.email,
+        ...(Object.keys(attributes).length ? { attributes } : {}),
+        listIds: [listId],
+        updateEnabled: true,
+      }),
+      signal: AbortSignal.timeout(10_000),
+    });
+
+  const basic: Record<string, string> = fields.nom ? { FIRSTNAME: oneLine(fields.nom).slice(0, 100) } : {};
+  const full: Record<string, string> = { ...basic };
+  if (fields.dispo) full.DISPONIBILITES = oneLine(fields.dispo);
+  if (fields.message) full.PREFERENCES = fields.message.replace(/\s+/g, " ").trim();
+
+  let res = await post(full);
+  if (res.status === 400 && Object.keys(full).length > Object.keys(basic).length) {
+    console.error("Volunteer attributes refused, saving the name only:", await res.text());
+    res = await post(basic);
+  }
   if (!res.ok) throw new Error(`Brevo ${res.status}: ${await res.text()}`);
 }
 
